@@ -3,8 +3,8 @@ package SWProject;
 import java.util.regex.Pattern;
 
 public final class ValidationUtils {
-    private static final Pattern EMAIL_PATTERN = Pattern.compile(
-            "^[a-zA-Z0-9_+&*-]+(?:\\.[a-zA-Z0-9_+&*-]+)*@(?:[a-zA-Z0-9-]+\\.)+[a-zA-Z]{2,7}$");
+	private static final Pattern EMAIL_PATTERN = Pattern.compile(
+		    "^[a-zA-Z0-9_+&*-]++(?:\\.[a-zA-Z0-9_+&*-]++)*+@(?:[a-zA-Z0-9-]++\\.)++[a-zA-Z]{2,7}$");
 
     private ValidationUtils() {}
 
