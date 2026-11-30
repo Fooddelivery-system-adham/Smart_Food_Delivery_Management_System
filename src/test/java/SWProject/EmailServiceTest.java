@@ -7,6 +7,8 @@ import org.junit.jupiter.api.Test;
 import java.util.ArrayList;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
+import static org.mockito.ArgumentMatchers.*;
 
 class EmailServiceTest {
 
@@ -14,33 +16,77 @@ class EmailServiceTest {
 
     @BeforeEach
     void setUp() {
-        emailService = new EmailService();
+        emailService = spy(new EmailService());
     }
 
     @Test
     @DisplayName("Test null and empty recipient email handling")
     void testNullAndEmptyEmails() {
+
         assertFalse(emailService.sendOrderConfirmation(null, null));
         assertFalse(emailService.sendOrderConfirmation("   ", null));
         assertFalse(emailService.sendOrderCompletedEmail(null, 101));
         assertFalse(emailService.sendOrderCompletedEmail("", 101));
+
+        verify(emailService, never())
+                .sendMail(anyString(), anyString(), anyString());
     }
 
     @Test
-    @DisplayName("Test sendOrderConfirmation with valid order details")
+    @DisplayName("Test successful order confirmation email")
     void testSendOrderConfirmationSuccess() {
+
+        doReturn(true).when(emailService)
+                .sendMail(anyString(), anyString(), anyString());
+
         Order order = new StandardOrder(
-                101, 1, 10, "CONFIRMED", "Ramallah St", 3.5, 30.0, 4.0, 2.0, 32.0, new ArrayList<>()
+                101, 1, 10, "CONFIRMED", "Ramallah St",
+                3.5, 30.0, 4.0, 2.0, 32.0,
+                new ArrayList<>()
         );
-        
-        boolean result = emailService.sendOrderConfirmation("test@example.com", order);
-        assertTrue(result, "Email sending should return true (either sent or fallback logged)");
+
+        assertTrue(emailService.sendOrderConfirmation(
+                "test@example.com", order));
+
+        verify(emailService).sendMail(
+                eq("test@example.com"),
+                contains("101"),
+                contains("INVOICE DETAILS"));
     }
 
     @Test
-    @DisplayName("Test sendOrderCompletedEmail")
+    @DisplayName("Test successful order completed email")
     void testSendOrderCompletedEmail() {
-        boolean result = emailService.sendOrderCompletedEmail("customer@example.com", 101);
-        assertTrue(result);
+
+        doReturn(true).when(emailService)
+                .sendMail(anyString(), anyString(), anyString());
+
+        assertTrue(emailService.sendOrderCompletedEmail(
+                "customer@example.com", 101));
+
+        verify(emailService).sendMail(
+                eq("customer@example.com"),
+                contains("101"),
+                contains("DELIVERED"));
+    }
+
+    @Test
+    @DisplayName("Test failed email sending")
+    void testEmailSendingFailure() {
+
+        doReturn(false).when(emailService)
+                .sendMail(anyString(), anyString(), anyString());
+
+        Order order = new StandardOrder(
+                101, 1, 10, "CONFIRMED", "Ramallah St",
+                3.5, 30.0, 4.0, 2.0, 32.0,
+                new ArrayList<>()
+        );
+
+        assertFalse(emailService.sendOrderConfirmation(
+                "test@example.com", order));
+
+        assertFalse(emailService.sendOrderCompletedEmail(
+                "customer@example.com", 101));
     }
 }

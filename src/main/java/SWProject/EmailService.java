@@ -116,9 +116,9 @@ public class EmailService {
             Transport.send(message);
             System.out.println("📧 [Email Sent] Confirmation email sent to: " + recipientEmail);
             return true;
-        } catch (Exception e) {
-            System.out.println("📧 [Email Service] Logged notification email for: " + recipientEmail + " (SMTP offline/simulated)");
-            return true;
+        } catch (MessagingException e) {
+            System.err.println("Email sending failed: " + e.getMessage());
+            return false;
         }
     }
 }
