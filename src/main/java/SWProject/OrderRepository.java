@@ -246,6 +246,30 @@ public class OrderRepository {
             "SELECT * FROM \"SWproject\".orders WHERE status NOT IN ('DELIVERED', 'CANCELLED') ORDER BY order_id"
         );
     }
+    public double findDeliveryDistance(int orderId) {
+
+        String query = "SELECT delivery_distance_km "
+                     + "FROM \"SWproject\".orders "
+                     + "WHERE order_id = ?";
+
+        try (Connection conn = DatabaseConnection.getConnection();
+             PreparedStatement stmt = conn.prepareStatement(query)) {
+
+            stmt.setInt(1, orderId);
+
+            try (ResultSet rs = stmt.executeQuery()) {
+                if (rs.next()) {
+                    double distance = rs.getDouble("delivery_distance_km");
+                    return rs.wasNull() ? -1 : distance;
+                }
+            }
+
+        } catch (SQLException e) {
+            System.out.println(e.getMessage());
+        }
+
+        return -1;
+    }
     public String findCustomerEmailByOrderId(int orderId) {
         String sql = "SELECT u.email FROM \"SWproject\".orders o " +
                      "JOIN \"SWproject\".users u ON o.customer_id = u.user_id " +

@@ -49,4 +49,11 @@ class PaymentServiceTest {
         verify(paymentRepository, never())
                 .savePayment(anyInt(), anyDouble(), anyString(), anyString());
     }
+    @Test
+    void rejectsInvalidCashAmounts() {
+        for (double cash : new double[]{0, -1, Double.NaN, Double.POSITIVE_INFINITY}) {
+            assertFalse(paymentService.processCashPayment(101, 25.0, cash));
+        }
+        verifyNoInteractions(paymentRepository);
+    }
 }

@@ -41,6 +41,12 @@ class DeliveryServiceTest {
     // Fake Order Repository - Submitting the correct assignment method
     private static class FakeOrderRepository extends OrderRepository {
         private boolean assignmentSuccess = true;
+        private double deliveryDistance = 7.0;
+
+        @Override
+        public double findDeliveryDistance(int orderId) {
+            return deliveryDistance;
+        }
 
         public void setAssignmentSuccess(boolean success) {
             this.assignmentSuccess = success;
@@ -144,5 +150,18 @@ class DeliveryServiceTest {
         deliveryService.setStrategy(null);
         // Strategy remains NearestDriverStrategy and assignment still succeeds
         assertTrue(deliveryService.assignDriverToOrder(1, 1));
+    }
+    @Test
+    void assignDriverToOrder_distanceExceedsDriverLimit_returnsFalse() {
+        fakeOrderRepository.deliveryDistance = 16.0;
+        assertFalse(deliveryService.assignDriverToOrder(1, 1));
+        assertEquals(0, mockNotificationService.getNotificationCount());
+    }
+
+    @Test
+    void assignDriverToOrder_invalidDistance_returnsFalse() {
+        fakeOrderRepository.deliveryDistance = -1.0;
+        assertFalse(deliveryService.assignDriverToOrder(1, 1));
+        assertEquals(0, mockNotificationService.getNotificationCount());
     }
 }

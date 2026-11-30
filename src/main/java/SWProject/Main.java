@@ -30,6 +30,8 @@ public class Main {
         CustomerInboxNotifier inboxNotifier = new CustomerInboxNotifier();
         notificationService.addObserver(new CustomerConsoleNotifier());
         notificationService.addObserver(inboxNotifier);
+        notificationService.addObserver(new RestaurantNotifier());
+        notificationService.addObserver(new DriverNotifier());
 
         DeliveryService deliveryService = new DeliveryService(
                 driverRepository,
@@ -416,7 +418,7 @@ System.out.println("Distance:     " + order.getDeliveryDistanceKm() + " km");
 System.out.println("Deliver At:   " + order.getScheduledTime());
 System.out.println("------------------------------------------");
 System.out.println("Food Subtotal: $" + order.getSubtotal());
-System.out.println("Delivery Fee:  $" + order.getDeliveryFee());
+System.out.printf("Delivery Fee:  $%.2f%n", order.getDeliveryFee());
 System.out.println("Discount:      -$" + order.getDiscountAmount());
 System.out.println("------------------------------------------");
 System.out.println("TOTAL DUE:     $" + order.getTotal());
